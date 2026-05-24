@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仙侠世界 — Xianxia Immortal Realm</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Noto+Serif+SC:wght@300;400;700&family=IM+Fell+English:ital@0;1&family=Cinzel:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c8a84b;
+    --gold-light: #f0d080;
+    --gold-dim: #6b5320;
+    --crimson: #8b1a1a;
+    --crimson-light: #c0392b;
+    --ink: #0a0a0f;
+    --ink-mid: #12121a;
+    --ink-light: #1a1a28;
+    --jade: #1a6b4a;
+    --jade-light: #2ecc71;
+    --silver: #a0a8b8;
+    --parchment: #f5e6c8;
+    --purple-qi: #6a0dad;
+    --purple-light: #9b59b6;
+    --cyan-qi: #0e7490;
+    --text-main: #e8dcc8;
+    --text-dim: #8a7a60;
+    --border-gold: rgba(200,168,75,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--ink);
+    color: var(--text-main);
+    font-family: 'IM Fell English', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Animated background */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(200,168,75,0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, rgba(106,13,173,0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(14,116,144,0.03) 0%, transparent 70%);
+    pointer-events:none;
+    z-index:0;
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgPulse {
+    0% { opacity:0.5; }
+    100% { opacity:1; }
+  }
+
+  /* Floating particles */
+  .particles {
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:1;
+    overflow:hidden;
+  }
+  .particle {
+    position:absolute;
+    width:2px; height:2px;
+    background:var(--gold);
+    border-radius:50%;
+    opacity:0;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { opacity:0; transform: translateY(100vh) translateX(0); }
+    10% { opacity:0.6; }
+    90% { opacity:0.2; }
+    100% { opacity:0; transform: translateY(-10vh) translateX(calc(sin(var(--i)*1rad)*50px)); }
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display:none; position:relative; z-index:2; }
+  .screen.active { display:block; }
+
+  /* ===== SETUP SCREEN ===== */
+  #setup-screen {
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+  }
+
+  .title-block {
+    text-align:center;
+    margin-bottom:48px;
+  }
+
+  .title-chinese {
+    font-family:'Noto Serif SC', serif;
+    font-size:clamp(40px, 8vw, 80px);
+    color:var(--gold);
+    letter-spacing:0.3em;
+    text-shadow: 0 0 40px rgba(200,168,75,0.5), 0 0 80px rgba(200,168,75,0.2);
+    animation: titleGlow 3s ease-in-out infinite alternate;
+    display:block;
+    margin-bottom:8px;
+  }
+  @keyframes titleGlow {
+    0% { text-shadow: 0 0 30px rgba(200,168,75,0.4), 0 0 60px rgba(200,168,75,0.15); }
+    100% { text-shadow: 0 0 50px rgba(200,168,75,0.7), 0 0 100px rgba(200,168,75,0.3), 0 0 150px rgba(200,168,75,0.1); }
+  }
+
+  .title-english {
+    font-family:'Cinzel Decorative', serif;
+    font-size:clamp(12px, 2.5vw, 18px);
+    color:var(--silver);
+    letter-spacing:0.5em;
+    text-transform:uppercase;
+  }
+
+  .divider {
+    width:300px;
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin:20px auto;
+    position:relative;
+  }
+  .divider::before {
+    content:'◆';
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    color:var(--gold);
+    font-size:12px;
+    background:var(--ink);
+    padding:0 8px;
+  }
+
+  .setup-card {
+    background: linear-gradient(135deg, rgba(26,26,40,0.95), rgba(15,15,25,0.98));
+    border:1px solid var(--border-gold);
+    border-radius:4px;
+    padding:40px;
+    width:100%;
+    max-width:680px;
+    box-shadow: 0 0 60px rgba(0,0,0,0.8), inset 0 0 60px rgba(200,168,75,0.02);
+    position:relative;
+    overflow:hidden;
+  }
+  .setup-card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .section-title {
+    font-family:'Cinzel', serif;
+    font-size:13px;
+    letter-spacing:0.3em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:16px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .section-title::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--border-gold);
+  }
+
+  label {
+    display:block;
+    font-family:'Cinzel', serif;
+    font-size:11px;
+    letter-spacing:0.2em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-bottom:8px;
+    margin-top:20px;
+  }
+
+  input[type=text], select, textarea {
+    width:100%;
+    background:rgba(10,10,20,0.8);
+    border:1px solid var(--border-gold);
+    border-radius:2px;
+    color:var(--text-main);
+    font-family:'IM Fell English', serif;
+    font-size:15px;
+    padding:12px 16px;
+    outline:none;
+    transition:border-color 0.3s, box-shadow 0.3s;
+  }
+  input[type=text]:focus, select:focus, textarea:focus {
+    border-color:var(--gold);
+    box-shadow:0 0 20px rgba(200,168,75,0.1);
+  }
+  select option { background:#12121a; }
+  textarea { resize:vertical; min-height:80px; }
+
+  .api-section {
+    display:flex;
+    gap:12px;
+    align-items:flex-end;
+  }
+  .api-section input { flex:1; }
+
+  .model-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:8px;
+  }
+  .model-option {
+    background:rgba(10,10,20,0.6);
+    border:1px solid var(--border-gold);
+    border-radius:2px;
+    padding:12px;
+    cursor:pointer;
+    transition:all 0.2s;
+    position:relative;
+  }
+  .model-option:hover { border-color:var(--gold); background:rgba(200,168,75,0.05); }
+  .model-option.selected {
+    border-color:var(--gold);
+    background:rgba(200,168,75,0.1);
+    box-shadow:0 0 15px rgba(200,168,75,0.15);
+  }
+  .model-option.selected::before {
+    content:'✦';
+    position:absolute;
+    top:6px; right:8px;
+    color:var(--gold);
+    font-size:10px;
+  }
+  .model-name {
+    font-family:'Cinzel', serif;
+    font-size:11px;
+    color:var(--gold);
+    margin-bottom:3px;
+  }
+  .model-desc { font-size:11px; color:var(--text-dim); font-style:italic; }
+
+  .btn-start {
+    width:100%;
+    margin-top:32px;
+    padding:16px;
+    background:linear-gradient(135deg, rgba(200,168,75,0.15), rgba(200,168,75,0.05));
+    border:1px solid var(--gold);
+    border-radius:2px;
+    color:var(--gold);
+    font-family:'Cinzel Decorative', serif;
+    font-size:14px;
+    letter-spacing:0.3em;
+    cursor:pointer;
+    transition:all 0.3s;
+    text-transform:uppercase;
+    position:relative;
+    overflow:hidden;
+  }
+  .btn-start::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg, rgba(200,168,75,0.2), transparent);
+    opacity:0;
+    transition:opacity 0.3s;
+  }
+  .btn-start:hover { box-shadow:0 0 30px rgba(200,168,75,0.3); transform:translateY(-1px); }
+  .btn-start:hover::before { opacity:1; }
+  .btn-start:active { transform:translateY(0); }
+
+  /* ===== GAME SCREEN ===== */
+  #game-screen {
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 20px;
+    background:rgba(10,10,20,0.95);
+    border-bottom:1px solid var(--border-gold);
+    position:sticky;
+    top:0;
+    z-index:100;
+    backdrop-filter:blur(10px);
+  }
+
+  .topbar-title {
+    font-family:'Cinzel', serif;
+    font-size:13px;
+    color:var(--gold);
+    letter-spacing:0.2em;
+  }
+
+  .char-badges {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .char-badge {
+    font-family:'Cinzel', serif;
+    font-size:10px;
+    padding:4px 10px;
+    border-radius:1px;
+    letter-spacing:0.1em;
+    border:1px solid;
+  }
+  .badge-mc { border-color:var(--gold); color:var(--gold); background:rgba(200,168,75,0.1); }
+  .badge-realm { border-color:var(--cyan-qi); color:#7ee8fa; background:rgba(14,116,144,0.1); }
+  .badge-points { border-color:var(--purple-light); color:#c39bd3; background:rgba(155,89,182,0.1); cursor:pointer; }
+  .badge-points:hover { background:rgba(155,89,182,0.2); }
+
+  /* MAIN LAYOUT */
+  .game-layout {
+    display:flex;
+    flex:1;
+    height:calc(100vh - 53px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:260px;
+    flex-shrink:0;
+    background:rgba(12,12,20,0.97);
+    border-right:1px solid var(--border-gold);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+
+  .sidebar-tabs {
+    display:flex;
+    border-bottom:1px solid var(--border-gold);
+  }
+  .stab {
+    flex:1;
+    padding:10px 6px;
+    text-align:center;
+    font-family:'Cinzel', serif;
+    font-size:9px;
+    letter-spacing:0.15em;
+    color:var(--text-dim);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:all 0.2s;
+    text-transform:uppercase;
+  }
+  .stab.active { color:var(--gold); border-bottom-color:var(--gold); }
+  .stab:hover:not(.active) { color:var(--text-main); }
+
+  .sidebar-panel { display:none; flex:1; overflow-y:auto; padding:16px; }
+  .sidebar-panel.active { display:block; }
+
+  /* Characters panel */
+  .char-card {
+    background:rgba(10,10,18,0.8);
+    border:1px solid var(--border-gold);
+    border-radius:2px;
+    padding:12px;
+    margin-bottom:10px;
+    transition:border-color 0.2s;
+  }
+  .char-card:hover { border-color:rgba(200,168,75,0.6); }
+  .char-role {
+    font-family:'Cinzel', serif;
+    font-size:9px;
+    letter-spacing:0.2em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .char-name {
+    font-family:'Cinzel', serif;
+    font-size:13px;
+    color:var(--gold);
+    margin-bottom:4px;
+  }
+  .char-realm-tag {
+    font-size:11px;
+    color:var(--silver);
+    font-style:italic;
+  }
+  .char-relation {
+    margin-top:6px;
+    font-size:11px;
+    color:var(--text-dim);
+  }
+  .relation-bar {
+    height:3px;
+    background:rgba(255,255,255,0.1);
+    border-radius:2px;
+    margin-top:4px;
+    overflow:hidden;
+  }
+  .relation-fill {
+    height:100%;
+    border-radius:2px;
+    transition:width 0.5s;
+  }
+
+  /* Quest panel */
+  .quest-item {
+    background:rgba(10,10,18,0.8);
+    border:1px solid var(--border-gold);
+    border-radius:2px;
+    padding:12px;
+    margin-bottom:10px;
+  }
+  .quest-title {
+    font-family:'Cinzel', serif;
+    font-size:12px;
+    color:var(--gold);
+    margin-bottom:4px;
+  }
+  .quest-desc { font-size:12px; color:var(--text-dim); font-style:italic; margin-bottom:8px; }
+  .quest-reward {
+    font-size:11px;
+    color:#c39bd3;
+    font-family:'Cinzel', serif;
+  }
+  .quest-progress { margin-top:6px; }
+  .progress-bar {
+    height:4px;
+    background:rgba(255,255,255,0.08);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .progress-fill {
+    height:100%;
+    background:linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius:2px;
+    transition:width 0.5s;
+  }
+
+  /* System / Realm panel */
+  .realm-list { list-style:none; }
+  .realm-item {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 0;
+    border-bottom:1px solid rgba(200,168,75,0.08);
+    font-size:12px;
+  }
+  .realm-num {
+    font-family:'Cinzel', serif;
+    font-size:10px;
+    color:var(--text-dim);
+    width:20px;
+  }
+  .realm-name { color:var(--text-main); flex:1; }
+  .realm-name.current { color:var(--gold); font-weight:bold; }
+  .realm-dot {
+    width:6px; height:6px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.1);
+    flex-shrink:0;
+  }
+  .realm-dot.reached { background:var(--gold); box-shadow:0 0 6px var(--gold); }
+  .realm-dot.current { background:var(--cyan-qi); box-shadow:0 0 8px var(--cyan-qi); animation:pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; }
+    50% { opacity:0.5; }
+  }
+
+  /* CHAT AREA */
+  .chat-area {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+
+  .story-log {
+    flex:1;
+    overflow-y:auto;
+    padding:24px 28px;
+    scroll-behavior:smooth;
+  }
+  .story-log::-webkit-scrollbar { width:4px; }
+  .story-log::-webkit-scrollbar-track { background:transparent; }
+  .story-log::-webkit-scrollbar-thumb { background:var(--border-gold); border-radius:2px; }
+
+  .msg {
+    margin-bottom:20px;
+    animation:fadeInMsg 0.4s ease;
+  }
+  @keyframes fadeInMsg {
+    from { opacity:0; transform:translateY(8px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .msg-narrator {
+    font-family:'IM Fell English', serif;
+    font-size:15px;
+    line-height:1.9;
+    color:var(--text-main);
+    border-left:2px solid var(--border-gold);
+    padding-left:16px;
+    font-style:italic;
+  }
+  .msg-narrator .chapter-tag {
+    font-family:'Cinzel', serif;
+    font-size:10px;
+    letter-spacing:0.3em;
+    color:var(--gold);
+    font-style:normal;
+    display:block;
+    margin-bottom:8px;
+  }
+
+  .msg-system {
+    background:rgba(106,13,173,0.08);
+    border:1px solid rgba(106,13,173,0.2);
+    border-radius:2px;
+    padding:14px 16px;
+    font-family:'Cinzel', serif;
+    font-size:12px;
+    color:#c39bd3;
+    letter-spacing:0.05em;
+  }
+  .msg-system .sys-header {
+    color:var(--purple-light);
+    font-size:10px;
+    letter-spacing:0.3em;
+    margin-bottom:6px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .msg-system .sys-header::before { content:'◈'; }
+
+  .msg-user {
+    text-align:right;
+  }
+  .msg-user .bubble {
+    display:inline-block;
+    background:rgba(200,168,75,0.08);
+    border:1px solid rgba(200,168,75,0.2);
+    border-radius:2px;
+    padding:10px 16px;
+    font-size:14px;
+    color:var(--parchment);
+    max-width:85%;
+    text-align:left;
+  }
+  .msg-user .bubble::before {
+    content:'你 · ';
+    font-family:'Noto Serif SC', serif;
+    font-size:11px;
+    color:var(--gold);
+  }
+
+  .msg-dialog {
+    padding:2px 0;
+  }
+  .dialog-speaker {
+    font-family:'Cinzel', serif;
+    font-size:10px;
+    letter-spacing:0.2em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .dialog-text {
+    font-size:14px;
+    color:var(--text-main);
+    font-style:italic;
+  }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display:none;
+    padding:16px 28px;
+    align-items:center;
+    gap:8px;
+  }
+  .typing-indicator.visible { display:flex; }
+  .typing-dots {
+    display:flex;
+    gap:4px;
+  }
+  .dot {
+    width:6px; height:6px;
+    background:var(--gold);
+    border-radius:50%;
+    opacity:0.4;
+    animation:dotPulse 1.2s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay:0.2s; }
+  .dot:nth-child(3) { animation-delay:0.4s; }
+  @keyframes dotPulse {
+    0%,100% { opacity:0.2; transform:scale(0.8); }
+    50% { opacity:1; transform:scale(1.2); }
+  }
+  .typing-text {
+    font-family:'Cinzel', serif;
+    font-size:10px;
+    color:var(--text-dim);
+    letter-spacing:0.2em;
+  }
+
+  /* INPUT AREA */
+  .input-area {
+    background:rgba(10,10,20,0.98);
+    border-top:1px solid var(--border-gold);
+    padding:16px 20px;
+  }
+
+  .quick-actions {
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+  }
+  .qa-btn {
+    padding:5px 12px;
+    background:rgba(10,10,20,0.8);
+    border:1px solid var(--border-gold);
+    border-radius:1px;
+    color:var(--text-dim);
+    font-family:'Cinzel', serif;
+    font-size:9px;
+    letter-spacing:0.15em;
+    cursor:pointer;
+    transition:all 0.2s;
+    text-transform:uppercase;
+  }
+  .qa-btn:hover { border-color:var(--gold); color:var(--gold); background:rgba(200,168,75,0.05); }
+
+  .input-row {
+    display:flex;
+    gap:12px;
+    align-items:flex-end;
+  }
+
+  #user-input {
+    flex:1;
+    background:rgba(10,10,20,0.8);
+    border:1px solid var(--border-gold);
+    border-radius:2px;
+    color:var(--text-main);
+    font-family:'IM Fell English', serif;
+    font-size:14px;
+    padding:12px 16px;
+    outline:none;
+    resize:none;
+    min-height:44px;
+    max-height:150px;
+    transition:border-color 0.3s;
+  }
+  #user-input:focus { border-color:var(--gold); }
+
+  .btn-send {
+    padding:12px 20px;
+    background:linear-gradient(135deg, rgba(200,168,75,0.15), rgba(200,168,75,0.05));
+    border:1px solid var(--gold);
+    border-radius:2px;
+    color:var(--gold);
+    font-family:'Cinzel', serif;
+    font-size:11px;
+    letter-spacing:0.2em;
+    cursor:pointer;
+    transition:all 0.2s;
+    white-space:nowrap;
+  }
+  .btn-send:hover { background:rgba(200,168,75,0.2); box-shadow:0 0 20px rgba(200,168,75,0.2); }
+  .btn-send:disabled { opacity:0.4; cursor:not-allowed; }
+
+  /* ===== SYSTEM SHOP MODAL ===== */
+  .modal-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.85);
+    z-index:200;
+    align-items:center;
+    justify-content:center;
+    backdrop-filter:blur(4px);
+  }
+  .modal-overlay.open { display:flex; }
+
+  .modal-box {
+    background:linear-gradient(135deg, rgba(20,20,32,0.99), rgba(12,12,20,0.99));
+    border:1px solid var(--border-gold);
+    border-radius:4px;
+    width:90%;
+    max-width:560px;
+    max-height:85vh;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 0 80px rgba(0,0,0,0.9);
+    position:relative;
+  }
+  .modal-box::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background:linear-gradient(90deg, transparent, var(--purple-light), transparent);
+  }
+
+  .modal-header {
+    padding:20px 24px;
+    border-bottom:1px solid var(--border-gold);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .modal-title {
+    font-family:'Cinzel Decorative', serif;
+    font-size:14px;
+    color:var(--gold);
+    letter-spacing:0.2em;
+  }
+  .modal-close {
+    width:28px; height:28px;
+    border:1px solid var(--border-gold);
+    background:transparent;
+    color:var(--text-dim);
+    border-radius:1px;
+    cursor:pointer;
+    font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s;
+  }
+  .modal-close:hover { border-color:var(--gold); color:var(--gold); }
+
+  .modal-body { padding:20px 24px; overflow-y:auto; flex:1; }
+
+  .points-display {
+    text-align:center;
+    margin-bottom:24px;
+  }
+  .points-number {
+    font-family:'Cinzel Decorative', serif;
+    font-size:36px;
+    color:var(--gold);
+    text-shadow:0 0 30px rgba(200,168,75,0.4);
+  }
+  .points-label {
+    font-family:'Cinzel', serif;
+    font-size:10px;
+    letter-spacing:0.3em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+  }
+
+  .shop-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .shop-item {
+    background:rgba(10,10,18,0.8);
+    border:1px solid var(--border-gold);
+    border-radius:2px;
+    padding:14px;
+    cursor:pointer;
+    transition:all 0.2s;
+    position:relative;
+  }
+  .shop-item:hover { border-color:var(--gold); background:rgba(200,168,75,0.05); }
+  .shop-item-icon { font-size:24px; margin-bottom:6px; }
+  .shop-item-name {
+    font-family:'Cinzel', serif;
+    font-size:12px;
+    color:var(--gold);
+    margin-bottom:4px;
+  }
+  .shop-item-desc { font-size:11px; color:var(--text-dim); font-style:italic; margin-bottom:8px; }
+  .shop-item-cost {
+    font-family:'Cinzel', serif;
+    font-size:11px;
+    color:#c39bd3;
+  }
+  .shop-item.affordable:hover { box-shadow:0 0 20px rgba(200,168,75,0.15); }
+  .shop-item.unaffordable { opacity:0.5; cursor:not-allowed; }
+
+  /* Realm info sidebar */
+  .realm-header {
+    font-family:'Cinzel Decorative', serif;
+    font-size:12px;
+    color:var(--gold);
+    text-align:center;
+    margin-bottom:16px;
+    letter-spacing:0.2em;
+  }
+  .realm-sub {
+    font-size:11px;
+    color:var(--text-dim);
+    text-align:center;
+    margin-bottom:16px;
+    font-style:italic;
+  }
+
+  .qi-bar-wrap { margin:12px 0; }
+  .qi-label {
+    display:flex;
+    justify-content:space-between;
+    font-family:'Cinzel', serif;
+    font-size:10px;
+    color:var(--text-dim);
+    margin-bottom:5px;
+    letter-spacing:0.1em;
+  }
+  .qi-bar {
+    height:6px;
+    background:rgba(14,116,144,0.15);
+    border:1px solid rgba(14,116,144,0.3);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .qi-fill {
+    height:100%;
+    background:linear-gradient(90deg, var(--cyan-qi), #7ee8fa);
+    border-radius:3px;
+    transition:width 0.5s;
+    box-shadow:0 0 8px rgba(14,116,144,0.5);
+  }
+
+  /* ===== NOTIFICATION ===== */
+  .notif {
+    position:fixed;
+    top:70px; right:20px;
+    background:rgba(20,20,35,0.97);
+    border:1px solid var(--gold);
+    border-radius:2px;
+    padding:12px 18px;
+    font-family:'Cinzel', serif;
+    font-size:12px;
+    color:var(--gold);
+    z-index:300;
+    transform:translateX(120%);
+    transition:transform 0.3s;
+    max-width:280px;
+    box-shadow:0 0 30px rgba(200,168,75,0.2);
+  }
+  .notif.show { transform:translateX(0); }
+  .notif-title { font-size:10px; color:var(--text-dim); letter-spacing:0.2em; margin-bottom:4px; }
+
+  /* ===== SCROLLBAR ===== */
+  .sidebar-panel::-webkit-scrollbar { width:3px; }
+  .sidebar-panel::-webkit-scrollbar-track { background:transparent; }
+  .sidebar-panel::-webkit-scrollbar-thumb { background:var(--border-gold); }
+
+  /* Mobile tweaks */
+  @media(max-width:700px) {
+    .sidebar { width:200px; }
+    .story-log { padding:16px; }
+    .setup-card { padding:24px 20px; }
+    .model-grid { grid-template-columns:1fr; }
+    .shop-grid { grid-template-columns:1fr; }
+    .game-layout { flex-direction:column; }
+    .sidebar { width:100%; height:200px; }
+    .chat-area { min-height:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Notification -->
+<div class="notif" id="notif">
+  <div class="notif-title">◆ SISTEM</div>
+  <div id="notif-text"></div>
+</div>
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="setup-screen" class="screen active">
+  <div class="title-block">
+    <span class="title-chinese">仙侠世界</span>
+    <div class="divider"></div>
+    <span class="title-english">Xianxia Immortal Realm</span>
+  </div>
+
+  <div class="setup-card">
+    <div class="section-title">API Key — OpenRouter</div>
+    <label>OpenRouter API Key (Gratis)</label>
+    <div class="api-section">
+      <input type="text" id="api-key" placeholder="sk-or-v1-..." autocomplete="off">
+    </div>
+    <div style="margin-top:6px;font-size:11px;color:var(--text-dim);font-style:italic;">
+      Dapatkan di <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--gold);">openrouter.ai/keys</a> — gratis tanpa kartu kredit
+    </div>
+
+    <div class="section-title" style="margin-top:28px;">Pilih AI Model</div>
+    <div class="model-grid" id="model-grid">
+      <div class="model-option selected" data-model="openai/gpt-oss-120b:free" onclick="selectModel(this)">
+        <div class="model-name">GPT-OSS 120B</div>
+        <div class="model-desc">OpenAI · 120B param · Gratis</div>
+      </div>
+      <div class="model-option" data-model="deepseek/deepseek-v4-flash:free" onclick="selectModel(this)">
+        <div class="model-name">DeepSeek V4 Flash</div>
+        <div class="model-desc">DeepSeek · Cepat · Gratis</div>
+      </div>
+      <div class="model-option" data-model="google/gemini-2.0-flash-exp:free" onclick="selectModel(this)">
+        <div class="model-name">Gemini 2.0 Flash</div>
+        <div class="model-desc">Google · Multimodal · Gratis</div>
+      </div>
+      <div class="model-option" data-model="meta-llama/llama-3.3-70b-instruct:free" onclick="selectModel(this)">
+        <div class="model-name">LLaMA 3.3 70B</div>
+        <div class="model-desc">Meta · Instruksi · Gratis</div>
+      </div>
+      <div class="model-option" data-model="qwen/qwen3-235b-a22b:free" onclick="selectModel(this)">
+        <div class="model-name">Qwen3 235B</div>
+        <div class="model-desc">Alibaba · Besar · Gratis</div>
+      </div>
+      <div class="model-option" data-model="mistralai/mistral-small-3.2-24b-instruct:free" onclick="selectModel(this)">
+        <div class="model-name">Mistral Small 3.2</div>
+        <div class="model-desc">Mistral · Efisien · Gratis</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:28px;">Identitas Dirimu</div>
+    <label>Nama Karaktermu (di Dunia Ini)</label>
+    <input type="text" id="mc-name" placeholder="Nama NPC yang kamu rasuki..." value="Wei Ming">
+
+    <label>Latar Belakang Nama Asli (Bumi)</label>
+    <input type="text" id="real-name" placeholder="Nama aslimu di Bumi..." value="Rian">
+
+    <div class="section-title" style="margin-top:28px;">Dunia & Cerita</div>
+    <label>Nama Dunia Webnovel Ini</label>
+    <input type="text" id="world-name" placeholder="Nama dunia..." value="Dunia Renjian">
+
+    <label>Konteks Tambahan (opsional)</label>
+    <textarea id="extra-context" placeholder="Info tambahan tentang webnovel yang kamu ingat... misalnya nama sekte, deskripsi protagonist, dll."></textarea>
+
+    <button class="btn-start" onclick="startGame()">
+      ✦ &nbsp; Mulai Reinkarnasi &nbsp; ✦
+    </button>
+  </div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="game-screen" class="screen">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-title">仙侠 · <span id="tb-world">Dunia Renjian</span></div>
+    <div class="char-badges">
+      <span class="char-badge badge-mc" id="tb-name">Wei Ming</span>
+      <span class="char-badge badge-realm" id="tb-realm">Latihan Qi · Lv.1</span>
+      <span class="char-badge badge-points" id="tb-points" onclick="openShop()">✦ <span id="points-display">0</span> Poin</span>
+    </div>
+  </div>
+
+  <div class="game-layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-tabs">
+        <div class="stab active" onclick="switchTab('chars')">Karakter</div>
+        <div class="stab" onclick="switchTab('quests')">Quest</div>
+        <div class="stab" onclick="switchTab('realm')">Ranah</div>
+      </div>
+
+      <!-- Characters Panel -->
+      <div class="sidebar-panel active" id="panel-chars">
+        <div id="char-list"></div>
+      </div>
+
+      <!-- Quests Panel -->
+      <div class="sidebar-panel" id="panel-quests">
+        <div id="quest-list"></div>
+      </div>
+
+      <!-- Realm Panel -->
+      <div class="sidebar-panel" id="panel-realm">
+        <div class="realm-header">Sistem Ranah Kultivasi</div>
+        <div class="realm-sub">Setiap ranah adalah ujian jiwa dan roh</div>
+
+        <div class="qi-bar-wrap">
+          <div class="qi-label">
+            <span>QI Saat Ini</span>
+            <span id="qi-val">0 / 100</span>
+          </div>
+          <div class="qi-bar"><div class="qi-fill" id="qi-fill" style="width:1%"></div></div>
+        </div>
+
+        <ul class="realm-list" id="realm-list"></ul>
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-area">
+      <div class="story-log" id="story-log">
+        <!-- Messages will appear here -->
+      </div>
+      <div class="typing-indicator" id="typing">
+        <div class="typing-dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <span class="typing-text">Narasi sedang mengalir...</span>
+      </div>
+      <div class="input-area">
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="quickAction('Lihat sekitarku')">👁 Amati</button>
+          <button class="qa-btn" onclick="quickAction('Aku berdiri diam dan merenung')">🧘 Meditasi</button>
+          <button class="qa-btn" onclick="quickAction('Aku mencoba berlatih teknik kultivasi dasar')">⚡ Berlatih</button>
+          <button class="qa-btn" onclick="quickAction('Aku bertanya kepada orang terdekat')">💬 Bertanya</button>
+          <button class="qa-btn" onclick="quickAction('Periksa status sistem')">◈ Status</button>
+          <button class="qa-btn" onclick="openShop()">🏮 Toko</button>
+        </div>
+        <div class="input-row">
+          <textarea id="user-input" placeholder="Apa yang kamu lakukan..." rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,150)+'px'">
+          </textarea>
+          <button class="btn-send" id="send-btn" onclick="sendMessage()">Kirim ✦</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SYSTEM SHOP MODAL ===== -->
+<div class="modal-overlay" id="shop-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">◈ Toko Sistem</div>
+      <button class="modal-close" onclick="closeShop()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="points-display">
+        <div class="points-number" id="shop-points">0</div>
+        <div class="points-label">Poin Sistem Tersedia</div>
+      </div>
+      <div class="section-title">Tersedia</div>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+//  STATE
+// =============================================
+let STATE = {
+  apiKey: '',
+  model: 'openai/gpt-oss-120b:free',
+  mcName: 'Wei Ming',
+  realName: 'Rian',
+  worldName: 'Dunia Renjian',
+  extraContext: '',
+  points: 50,
+  realmIndex: 0,
+  qiProgress: 5,
+  history: [], // {role, content}
+  characters: [],
+  quests: [],
+  shopItems: []
+};
+
+// =============================================
+//  REALMS
+// =============================================
+const REALMS = [
+  { name: "Latihan Qi", sub: "Qi Refinement — Pondasi segalanya" },
+  { name: "Pembentukan Fondasi", sub: "Foundation Establishment — Jiwa mulai stabil" },
+  { name: "Inti Emas", sub: "Golden Core — Roh mengeras bagai emas" },
+  { name: "Jiwa Nascent", sub: "Nascent Soul — Jiwa terlahir kembali" },
+  { name: "Transformasi Roh", sub: "Spirit Severing — Memutus diri dari fana" },
+  { name: "Void Tribulation", sub: "Void Tribulation — Menembus kekosongan" },
+  { name: "Integrasi", sub: "Integration — Bersatu dengan dunia" },
+  { name: "Mahaparinirvana", sub: "Mahaparinirvana — Melampaui hidup-mati" },
+  { name: "Setengah Abadi", sub: "Half-Immortal — Satu kaki di kekekalan" },
+  { name: "Abadi Sejati", sub: "True Immortal — Melampaui fana selamanya" },
+  { name: "Dewa Langit", sub: "Heavenly God — Berkuasa atas surga" },
+  { name: "Penguasa Zaman", sub: "Epoch Lord — Menuliskan nasib semua makhluk" },
+  { name: "Di Atas Langit", sub: "Above Firmament — Realitas di balik realitas" },
+  { name: "Kosmos", sub: "Cosmos — Menjadi hukum alam itu sendiri" },
+];
+
+// =============================================
+//  SHOP ITEMS
+// =============================================
+const SHOP_CATALOG = [
+  { id:'qi_pill', icon:'💊', name:'Pil Qi', desc:'Meningkatkan progres kultivasi secara instan', cost:30, effect:'qi+20' },
+  { id:'luck_charm', icon:'🔮', name:'Jimat Keberuntungan', desc:'Kejadian baik lebih mudah terjadi', cost:50, effect:'luck' },
+  { id:'skill_scroll', icon:'📜', name:'Gulungan Teknik', desc:'Membuka teknik kultivasi tersembunyi', cost:80, effect:'skill' },
+  { id:'info_stone', icon:'💎', name:'Batu Memori', desc:'Mengungkap info tentang 1 karakter', cost:40, effect:'info' },
+  { id:'disguise', icon:'🎭', name:'Topeng Identitas', desc:'Menyembunyikan identitas sejatimu sementara', cost:60, effect:'disguise' },
+  { id:'breakthrough', icon:'⚡', name:'Paket Breakthrough', desc:'Paksa kultivasi naik satu tahap lebih cepat', cost:120, effect:'breakthrough' },
+  { id:'romance_guide', icon:'💌', name:'Buku Interaksi Sosial', desc:'Hint cara membangun hubungan lebih alami', cost:35, effect:'romance' },
+  { id:'npc_scan', icon:'🔍', name:'Pemindai NPC', desc:'Lihat motivasi tersembunyi seorang NPC', cost:45, effect:'scan' },
+];
+
+// =============================================
+//  SETUP
+// =============================================
+function selectModel(el) {
+  document.querySelectorAll('.model-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  STATE.model = el.dataset.model;
+}
+
+function startGame() {
+  const key = document.getElementById('api-key').value.trim();
+  if (!key) { showNotif('Masukkan API Key OpenRouter!'); return; }
+
+  STATE.apiKey = key;
+  STATE.mcName = document.getElementById('mc-name').value.trim() || 'Wei Ming';
+  STATE.realName = document.getElementById('real-name').value.trim() || 'Rian';
+  STATE.worldName = document.getElementById('world-name').value.trim() || 'Dunia Renjian';
+  STATE.extraContext = document.getElementById('extra-context').value.trim();
+
+  // Init characters
+  STATE.characters = [
+    { id:'mc', role:'Protagonis Kamu', name: STATE.mcName, realm:'Latihan Qi Lv.1', relation: 5, relationMax:100, color:'#c8a84b', desc:'Dirimu. Jiwa Bumi dalam tubuh ini.' },
+    { id:'protag', role:'Protagonis Utama', name:'Luo Tianchen', realm:'Pembentukan Fondasi Lv.3', relation: 2, relationMax:100, color:'#3498db', desc:'Sosok takdir yang disenangi langit.' },
+    { id:'antag', role:'Antagonis', name:'Xue Wushuang', realm:'Jiwa Nascent Lv.2', relation: 0, relationMax:100, color:'#c0392b', desc:'Kejam, ambisius, berbahaya.' },
+    { id:'heroine', role:'Heroine Protagonis', name:'Bai Qingzhu', realm:'Pembentukan Fondasi Lv.1', relation: 1, relationMax:100, color:'#9b59b6', desc:'Putri sekte, anggun dan dingin.' },
+    { id:'milf', role:'Senior Milf 😍', name:'Xiao Yunling', realm:'Transformasi Roh Lv.5', relation: 1, relationMax:100, color:'#e91e8c', desc:'Senior yang berkuasa, misterius, menawan.' },
+    { id:'npc1', role:'NPC — Pelayan', name:'Xiao Hua', realm:'Latihan Qi Lv.3', relation: 8, relationMax:100, color:'#95a5a6', desc:'Pelayan rumah keluarga Wei, baik hati.' },
+    { id:'npc2', role:'NPC — Tetua Sekte', name:'Penatua Mao', realm:'Inti Emas Lv.4', relation: 3, relationMax:100, color:'#7f8c8d', desc:'Pengawas disiplin sekte yang galak.' },
+  ];
+
+  STATE.quests = [
+    { id:'q1', title:'Survive Hari Pertama', desc:'Adaptasi dengan tubuh barumu tanpa membuat orang curiga.', reward:30, progress:0, max:1, done:false },
+    { id:'q2', title:'Capai Latihan Qi Lv.2', desc:'Naikkan kultivasi ke tahap berikutnya.', reward:50, progress:0, max:1, done:false },
+    { id:'q3', title:'Kenali Lingkungan', desc:'Pelajari setidaknya 3 fakta tentang dunia ini.', reward:25, progress:0, max:3, done:false },
+  ];
+
+  STATE.shopItems = [...SHOP_CATALOG];
+  document.getElementById('tb-name').textContent = STATE.mcName;
+  document.getElementById('tb-world').textContent = STATE.worldName;
+
+  renderChars();
+  renderQuests();
+  renderRealms();
+  updateUI();
+
+  document.getElementById('setup-screen').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+
+  beginStory();
+}
+
+// =============================================
+//  SYSTEM PROMPT
+// =============================================
+function buildSystemPrompt() {
+  return `Kamu adalah AI narator roleplay immersive untuk game Xianxia Immortal Realm berbahasa Indonesia.
+
+## IDENTITAS PEMAIN
+- Nama karakter: ${STATE.mcName}
+- Jiwa asli (dari Bumi): ${STATE.realName}, manusia biasa yang mati ditabrak truk, reinkarnasi ke tubuh NPC lemah di dunia webnovel yang pernah dibaca setengah-setengah + lewat FYP TikTok
+- Wajah: biasa, tidak istimewa
+- Status awal: NPC rendahan di pinggir dunia cerita, bukan tokoh utama
+
+## DUNIA
+Nama: ${STATE.worldName}
+Genre: Xianxia / Wuxia — dunia kultivasi, qi, teknik pertarungan, sekte, turnamen, tribulasi, keabadian
+${STATE.extraContext ? `Konteks tambahan dari pemain: ${STATE.extraContext}` : ''}
+
+## SISTEM RANAH KULTIVASI (14 Ranah)
+1. Latihan Qi → 2. Pembentukan Fondasi → 3. Inti Emas → 4. Jiwa Nascent → 5. Transformasi Roh → 6. Void Tribulation → 7. Integrasi → 8. Mahaparinirvana → 9. Setengah Abadi → 10. Abadi Sejati → 11. Dewa Langit → 12. Penguasa Zaman → 13. Di Atas Langit → 14. Kosmos
+
+## KARAKTER UTAMA
+- ${STATE.mcName} (PEMAIN): Latihan Qi, tubuh NPC lemah, jiwa dari Bumi
+- Luo Tianchen (Protagonis): Lelaki favorit langit, lebih kuat, aura takdir kuat
+- Xue Wushuang (Antagonis): Jiwa Nascent, berbahaya, ambisius, cold-blooded
+- Bai Qingzhu (Heroine Protagonist): Putri sekte, anggun, dingin ke orang asing
+- Xiao Yunling (Senior Milf): Transformasi Roh, berkuasa, misterius, berpengalaman, indah dan menawan — karakter yang pemain tertarik
+- Xiao Hua (NPC Pelayan): Teman baik, keluarga pelayan Wei
+- Penatua Mao (NPC Tetua): Galak, pegang aturan sekte
+
+## SISTEM CHEAT (TERSEMBUNYI DARI KARAKTER LAIN)
+Pemain memiliki sistem tersembunyi yang bisa memberikan:
+- Poin (dari quest, aksi bagus, dll)
+- Item dari toko (pil qi, gulungan teknik, jimat)
+- Quest dengan reward
+Ketika quest selesai atau sistem memberikan reward, WAJIB tulis blok: [SISTEM:REWARD:jenis:nilai] di akhir responmu
+Contoh: [SISTEM:REWARD:poin:30] atau [SISTEM:REWARD:qi:20] atau [SISTEM:REWARD:quest:q1]
+
+## ATURAN NARASI KETAT
+1. REALISTIS — tidak ada cewek tiba-tiba jatuh cinta, tidak ada kemajuan instan, hubungan berkembang pelan
+2. ${STATE.mcName} harus PURA-PURA jadi NPC asli — dia tidak punya memori lengkap NPC ini
+3. Bai Qingzhu dan Xiao Yunling TIDAK akan memperhatikan ${STATE.mcName} di awal — mereka tokoh penting, ${STATE.mcName} nobody
+4. Protagonis Luo Tianchen mungkin ada di latar belakang, bukan fokus
+5. Dialog harus natural, bukan anime-cringe
+6. Deskripsikan suasana, aroma, tekstur, emosi dengan detail
+7. Bahasa Indonesia yang kaya, naratif, puitis namun tetap mudah dipahami
+8. INGAT semua yang telah terjadi sepanjang percakapan ini
+9. Jika pemain melakukan sesuatu yang tidak masuk akal atau terlalu agresif, beri konsekuensi nyata
+10. NPC lain punya agenda sendiri — mereka bukan hanya backdrop
+
+## FORMAT RESPONS
+- Narasi environment/peristiwa: ditulis sebagai paragraf naratif, italic feel
+- Dialog: gunakan tanda kutip dan nama pembicara
+- Pikiran ${STATE.mcName}: [dalam kurung siku]
+- Event sistem: [SISTEM:...]
+- Jangan terlalu panjang — 2-4 paragraf per respons kecuali momen dramatis
+- Di akhir, kadang beri 2-3 pilihan aksi tersirat (bukan list, tapi tertulis natural dalam narasi)
+
+Mulai dengan membawa pemain ke momen pertama sadar di tubuh baru.`;
+}
+
+// =============================================
+//  API CALL
+// =============================================
+async function callAI(userMsg) {
+  STATE.history.push({ role:'user', content: userMsg });
+
+  const body = {
+    model: STATE.model,
+    max_tokens: 1200,
+    messages: [
+      { role:'system', content: buildSystemPrompt() },
+      ...STATE.history
+    ]
+  };
+
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method:'POST',
+    headers:{
+      'Authorization': `Bearer ${STATE.apiKey}`,
+      'Content-Type':'application/json',
+      'HTTP-Referer': location.href,
+      'X-Title': 'Xianxia Immortal Realm'
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`API Error ${res.status}: ${err}`);
+  }
+
+  const data = await res.json();
+  const reply = data.choices?.[0]?.message?.content || 'Suara sistem terdiam...';
+  STATE.history.push({ role:'assistant', content: reply });
+  return reply;
+}
+
+// =============================================
+//  PARSE & RENDER
+// =============================================
+function parseAndRender(text) {
+  // Extract system commands
+  const sysRegex = /\[SISTEM:([^\]]+)\]/g;
+  let match;
+  while ((match = sysRegex.exec(text)) !== null) {
+    handleSystemCmd(match[1]);
+  }
+
+  // Remove system tags from display text
+  let clean = text.replace(/\[SISTEM:[^\]]+\]/g, '').trim();
+
+  appendNarratorMsg(clean);
+}
+
+function handleSystemCmd(cmd) {
+  const parts = cmd.split(':');
+  const type = parts[0];
+  const sub = parts[1];
+  const val = parts[2];
+
+  if (type === 'REWARD') {
+    if (sub === 'poin') {
+      const n = parseInt(val) || 20;
+      STATE.points += n;
+      showNotif(`+${n} Poin Sistem diterima!`);
+      updateUI();
+    } else if (sub === 'qi') {
+      const n = parseInt(val) || 10;
+      STATE.qiProgress = Math.min(100, STATE.qiProgress + n);
+      if (STATE.qiProgress >= 100) {
+        STATE.qiProgress = 0;
+        STATE.realmIndex = Math.min(STATE.realmIndex + 1, REALMS.length - 1);
+        showNotif(`🎉 Breakthrough! Memasuki ${REALMS[STATE.realmIndex].name}!`);
+      }
+      updateUI();
+      renderRealms();
+    } else if (sub === 'quest') {
+      completeQuest(val);
+    }
+  }
+}
+
+function appendNarratorMsg(text) {
+  const log = document.getElementById('story-log');
+  const div = document.createElement('div');
+  div.className = 'msg msg-narrator';
+
+  // Format: bold character names before colon as dialog markers
+  let formatted = text
+    .replace(/^(#{1,3} .+)$/gm, '<div style="font-family:Cinzel,serif;font-size:12px;color:var(--gold);letter-spacing:0.2em;margin:12px 0 6px;">$1</div>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--gold-light);">$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]/g, '<span style="color:var(--cyan-qi);font-style:normal;font-family:Cinzel,serif;font-size:12px;">[$1]</span>')
+    .replace(/\n/g, '<br>');
+
+  div.innerHTML = formatted;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function appendUserMsg(text) {
+  const log = document.getElementById('story-log');
+  const div = document.createElement('div');
+  div.className = 'msg msg-user';
+  div.innerHTML = `<div class="bubble">${text}</div>`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function appendSystemMsg(text) {
+  const log = document.getElementById('story-log');
+  const div = document.createElement('div');
+  div.className = 'msg msg-system';
+  div.innerHTML = `<div class="sys-header">SISTEM</div>${text}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+// =============================================
+//  SEND MESSAGE
+// =============================================
+async function sendMessage() {
+  const inp = document.getElementById('user-input');
+  const text = inp.value.trim();
+  if (!text || document.getElementById('send-btn').disabled) return;
+
+  inp.value = '';
+  inp.style.height = 'auto';
+  appendUserMsg(text);
+  setLoading(true);
+
+  try {
+    const reply = await callAI(text);
+    parseAndRender(reply);
+
+    // Auto reward for actions
+    autoQuestProgress(text);
+  } catch(e) {
+    appendSystemMsg(`❌ Error: ${e.message}<br><small>Periksa API key dan koneksi internet.</small>`);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function quickAction(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+function autoQuestProgress(text) {
+  // Q3: kenali lingkungan
+  const q3 = STATE.quests.find(q => q.id === 'q3' && !q.done);
+  if (q3 && text.toLowerCase().match(/tanya|lihat|amati|perhatikan|sekeliling|sekitar|apa|siapa|dimana/)) {
+    q3.progress = Math.min(q3.progress + 1, q3.max);
+    if (q3.progress >= q3.max) completeQuest('q3');
+    else renderQuests();
+  }
+  // Q1 auto-complete after first interaction
+  const q1 = STATE.quests.find(q => q.id === 'q1' && !q.done);
+  if (q1 && STATE.history.length >= 4) {
+    q1.progress = 1;
+    completeQuest('q1');
+  }
+}
+
+async function beginStory() {
+  setLoading(true);
+  appendSystemMsg(`Sistem aktif. Selamat datang, ${STATE.realName}.<br>Jiwamu telah berpindah ke tubuh <strong>${STATE.mcName}</strong>.<br>Dunia ini nyata. Hati-hati.`);
+
+  try {
+    const reply = await callAI(`[MULAI CERITA] Aku baru saja sadar di tubuh ini. Ini adalah momen pertama aku membuka mata di dunia ${STATE.worldName}.`);
+    parseAndRender(reply);
+  } catch(e) {
+    appendSystemMsg(`❌ Gagal terhubung: ${e.message}`);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// =============================================
+//  SHOP
+// =============================================
+function openShop() {
+  document.getElementById('shop-modal').classList.add('open');
+  document.getElementById('shop-points').textContent = STATE.points;
+  renderShop();
+}
+function closeShop() { document.getElementById('shop-modal').classList.remove('open'); }
+
+function renderShop() {
+  const grid = document.getElementById('shop-grid');
+  grid.innerHTML = '';
+  STATE.shopItems.forEach(item => {
+    const can = STATE.points >= item.cost;
+    const el = document.createElement('div');
+    el.className = `shop-item ${can ? 'affordable' : 'unaffordable'}`;
+    el.innerHTML = `
+      <div class="shop-item-icon">${item.icon}</div>
+      <div class="shop-item-name">${item.name}</div>
+      <div class="shop-item-desc">${item.desc}</div>
+      <div class="shop-item-cost">◈ ${item.cost} Poin</div>
+    `;
+    if (can) el.onclick = () => buyItem(item);
+    grid.appendChild(el);
+  });
+}
+
+async function buyItem(item) {
+  if (STATE.points < item.cost) return;
+  STATE.points -= item.cost;
+  updateUI();
+  document.getElementById('shop-points').textContent = STATE.points;
+  closeShop();
+
+  let msg = '';
+  if (item.effect === 'qi+20') {
+    STATE.qiProgress = Math.min(100, STATE.qiProgress + 20);
+    if (STATE.qiProgress >= 100) {
+      STATE.qiProgress = 0;
+      STATE.realmIndex = Math.min(STATE.realmIndex + 1, REALMS.length - 1);
+    }
+    renderRealms(); updateUI();
+    msg = `[Sistem] ${item.name} digunakan. Qi meningkat 20 poin.`;
+  } else if (item.effect === 'breakthrough') {
+    STATE.realmIndex = Math.min(STATE.realmIndex + 1, REALMS.length - 1);
+    STATE.qiProgress = 10;
+    renderRealms(); updateUI();
+    msg = `[Sistem] Breakthrough paksa berhasil! Kamu memasuki ${REALMS[STATE.realmIndex].name}.`;
+  } else {
+    msg = `[Sistem] ${item.name} aktif. Efek: ${item.desc}`;
+  }
+
+  appendSystemMsg(msg);
+  setLoading(true);
+  try {
+    const reply = await callAI(`[SISTEM ITEM] Aku baru saja menggunakan ${item.name} (${item.desc}). Ceritakan efeknya dalam narasi.`);
+    parseAndRender(reply);
+  } catch(e) {} finally { setLoading(false); }
+}
+
+// =============================================
+//  QUESTS
+// =============================================
+function completeQuest(id) {
+  const q = STATE.quests.find(x => x.id === id);
+  if (!q || q.done) return;
+  q.done = true;
+  q.progress = q.max;
+  STATE.points += q.reward;
+  updateUI();
+  renderQuests();
+  showNotif(`✦ Quest Selesai: "${q.title}"\n+${q.reward} Poin!`);
+}
+
+function renderQuests() {
+  const el = document.getElementById('quest-list');
+  el.innerHTML = '';
+  STATE.quests.forEach(q => {
+    const pct = Math.round((q.progress / q.max) * 100);
+    const div = document.createElement('div');
+    div.className = 'quest-item';
+    div.innerHTML = `
+      <div class="quest-title">${q.done ? '✓ ' : ''}${q.title}</div>
+      <div class="quest-desc">${q.desc}</div>
+      <div class="quest-reward">◈ Reward: ${q.reward} Poin</div>
+      <div class="quest-progress">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:3px;font-family:Cinzel,serif;">${q.progress}/${q.max}</div>
+      </div>
+    `;
+    if (q.done) div.style.opacity = '0.6';
+    el.appendChild(div);
+  });
+}
+
+// =============================================
+//  CHARS
+// =============================================
+function renderChars() {
+  const el = document.getElementById('char-list');
+  el.innerHTML = '';
+  STATE.characters.forEach(c => {
+    const relPct = Math.round((c.relation / c.relationMax) * 100);
+    let relColor = '#555';
+    if (relPct > 60) relColor = '#2ecc71';
+    else if (relPct > 30) relColor = '#f39c12';
+    else if (relPct > 10) relColor = '#95a5a6';
+    else relColor = '#c0392b';
+
+    const div = document.createElement('div');
+    div.className = 'char-card';
+    div.innerHTML = `
+      <div class="char-role">${c.role}</div>
+      <div class="char-name" style="color:${c.color}">${c.name}</div>
+      <div class="char-realm-tag">${c.realm}</div>
+      <div class="char-relation">Hubungan: ${relPct}%
+        <div class="relation-bar"><div class="relation-fill" style="width:${relPct}%;background:${relColor}"></div></div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:6px;font-style:italic;">${c.desc}</div>
+    `;
+    el.appendChild(div);
+  });
+}
+
+// =============================================
+//  REALMS
+// =============================================
+function renderRealms() {
+  const el = document.getElementById('realm-list');
+  el.innerHTML = '';
+  REALMS.forEach((r, i) => {
+    const isCurrent = i === STATE.realmIndex;
+    const isReached = i <= STATE.realmIndex;
+    const li = document.createElement('li');
+    li.className = 'realm-item';
+    li.innerHTML = `
+      <span class="realm-num">${i+1}</span>
+      <span class="realm-name ${isCurrent ? 'current' : ''}">${r.name}</span>
+      <div class="realm-dot ${isCurrent ? 'current' : isReached ? 'reached' : ''}"></div>
+    `;
+    li.title = r.sub;
+    el.appendChild(li);
+  });
+
+  const qiFill = document.getElementById('qi-fill');
+  const qiVal = document.getElementById('qi-val');
+  qiFill.style.width = STATE.qiProgress + '%';
+  qiVal.textContent = `${STATE.qiProgress} / 100`;
+}
+
+// =============================================
+//  UI
+// =============================================
+function updateUI() {
+  document.getElementById('points-display').textContent = STATE.points;
+  document.getElementById('tb-points').innerHTML = `✦ <span id="points-display">${STATE.points}</span> Poin`;
+  document.getElementById('tb-realm').textContent = REALMS[STATE.realmIndex].name + ' · Lv.' + (Math.floor(STATE.qiProgress / 10) + 1);
+  document.getElementById('shop-points').textContent = STATE.points;
+}
+
+function setLoading(on) {
+  document.getElementById('typing').className = 'typing-indicator' + (on ? ' visible' : '');
+  document.getElementById('send-btn').disabled = on;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.stab').forEach((t, i) => {
+    const tabs = ['chars','quests','realm'];
+    t.classList.toggle('active', tabs[i] === tab);
+  });
+  document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+// =============================================
+//  NOTIF
+// =============================================
+function showNotif(text) {
+  const el = document.getElementById('notif');
+  document.getElementById('notif-text').textContent = text;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// =============================================
+//  PARTICLES
+// =============================================
+(function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      animation-duration:${8 + Math.random()*12}s;
+      animation-delay:${-Math.random()*20}s;
+      --i:${i};
+      width:${Math.random() > 0.7 ? 3 : 2}px;
+      height:${Math.random() > 0.7 ? 3 : 2}px;
+      background:${Math.random() > 0.6 ? '#c8a84b' : Math.random() > 0.5 ? '#7ee8fa' : '#c39bd3'};
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// Close modal on overlay click
+document.getElementById('shop-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeShop();
+});
+</script>
+</body>
+</html>
